@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recomendações de Culturas - Cycle Sown</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --forest-green: #2D5016;
+            --terracotta: #B85450;
+            --golden-wheat: #E6B17A;
+            --sage-green: #87A96B;
+            --cream-white: #FAF8F5;
+            --charcoal-gray: #3A3A3A;
+            --medium-gray: #6B6B6B;
+            --light-gray: #E8E6E3;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--cream-white);
+            color: var(--charcoal-gray);
+            line-height: 1.6;
+        }
+
+        .font-display { font-family: 'Crimson Pro', serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(250, 248, 245, 0.9);
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(45, 80, 22, 0.15);
+        }
+
+        .compatibility-excellent { background-color: var(--forest-green); }
+        .compatibility-good { background-color: var(--sage-green); }
+        .compatibility-fair { background-color: var(--golden-wheat); }
+        .compatibility-poor { background-color: var(--terracotta); }
+
+        .animate-fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .crop-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .filter-button.active {
+            background-color: var(--forest-green);
+            color: white;
+        }
+
+        .correction-high { background-color: var(--terracotta); }
+        .correction-medium { background-color: var(--golden-wheat); }
+        .correction-low { background-color: var(--sage-green); }
+        .correction-none { background-color: var(--forest-green); }
+
+        .calculator-input:focus {
+            border-color: var(--forest-green);
+            box-shadow: 0 0 0 3px rgba(45, 80, 22, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-effect border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="font-display text-2xl font-bold" style="color: var(--forest-green);">Cycle Sown</h1>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="index.html" class="text-gray-600 hover:text-green-700 px-3 py-2 text-sm font-medium transition-colors">Análise</a>
+                        <a href="#" class="text-gray-900 hover:text-green-700 px-3 py-2 text-sm font-medium transition-colors">Recomendações</a>
+                        <a href="calendar.html" class="text-gray-600 hover:text-green-700 px-3 py-2 text-sm font-medium transition-colors">Calendário</a>
+                        <a href="shop.html" class="text-gray-600 hover:text-green-700 px-3 py-2 text-sm font-medium transition-colors">Catálogo de insumos</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <section class="pt-24 pb-12 px-4" style="background: linear-gradient(135deg, var(--sage-green) 0%, var(--forest-green) 100%);">
+        <div class="max-w-6xl mx-auto text-center text-white">
+            <h1 class="font-display text-5xl font-bold mb-6 animate-fade-in">Culturas Recomendadas</h1>
+            <p class="text-xl mb-8 max-w-3xl mx-auto animate-fade-in">
+                Baseado na análise do seu solo, estas são as culturas mais adequadas para maximizar sua produção agrícola.
+            </p>
+        </div>
+    </section>
+
+    <!-- Analysis Summary -->
+    <section class="py-12 px-4">
+        <div class="max-w-6xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-lg p-8 mb-12 card-hover">
+                <h2 class="font-display text-2xl font-bold mb-6" style="color: var(--forest-green);">Resumo da Análise</h2>
+                <div class="grid md:grid-cols-4 gap-6">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold font-mono mb-2" id="summaryHealthScore">--</div>
+                        <div class="text-sm text-gray-600">Saúde do Solo</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold font-mono mb-2" id="summaryPH">--</div>
+                        <div class="text-sm text-gray-600">pH do Solo</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold font-mono mb-2" id="summaryOrganicMatter">--</div>
+                        <div class="text-sm text-gray-600">Matéria Orgânica (%)</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold font-mono mb-2" id="summaryBestCrop">--</div>
+                        <div class="text-sm text-gray-600">Melhor Cultura</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Soil Corrections Section -->
+    <section class="px-4 mb-12">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="font-display text-2xl font-bold mb-8" style="color: var(--forest-green);">Correções Recomendadas</h2>
+            <div class="grid lg:grid-cols-2 gap-8 mb-8">
+                <!-- pH Correction -->
+                <div class="bg-white rounded-2xl shadow-lg p-8 card-hover">
+                    <h3 class="font-display text-xl font-semibold mb-6" style="color: var(--forest-green);">Correção de pH</h3>
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-600">pH Atual</span>
+                            <span class="font-mono font-semibold" id="phCurrent">6.5</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-sm text-gray-600">pH Alvo</span>
+                            <input type="number" id="phTarget" value="6.8" min="5.0" max="8.0" step="0.1"
+                                   class="w-20 px-2 py-1 border border-gray-300 rounded calculator-input font-mono text-sm">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Solo</label>
+                            <select id="soilType" class="w-full px-3 py-2 border border-gray-300 rounded-lg calculator-input">
+                                <option value="clay">Argila (Barroso)</option>
+                                <option value="loam">Solo Franco (Misto)</option>
+                                <option value="sandy">Solo Arenoso</option>
+                                <option value="peaty">Solo Orgânico (Turfa)</option>
+                            </select>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm text-gray-600">Requerimento de Calcário</span>
+                                <span class="font-mono font-semibold" id="limeRequirement">2.5 t/ha</span>
+                            </div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm text-gray-600">Custo Estimado</span>
+                                <span class="font-mono font-semibold text-green-700" id="limeCost">R$ 1.250</span>
+                            </div>
+                            <div class="text-xs text-gray-500">* Baseado em calcário com 85% de poder neutralizante</div>
+                        </div>
+                        <button onclick="calculatePHCorrection()" class="w-full bg-green-700 text-white py-3 rounded-lg font-semibold hover:bg-green-800 transition-colors">
+                            Recalcular Correção de pH
+                        </button>
+                    </div>
+                </div>
+                <!-- Nutrient Correction -->
+                <div class="bg-white rounded-2xl shadow-lg p-8 card-hover">
+                    <h3 class="font-display text-xl font-semibold mb-6" style="color: var(--forest-green);">Correção de Nutrientes</h3>
+                    <div class="space-y-4 mb-6" id="nutrientCorrections">
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 rounded-full correction-high"></div>
+                                <span class="font-medium">Nitrogênio</span>
+                            </div>
+                            <span class="font-mono font-semibold">120 kg/ha</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 rounded-full correction-medium"></div>
+                                <span class="font-medium">Fósforo</span>
+                            </div>
+                            <span class="font-mono font-semibold">80 kg/ha</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 rounded-full correction-medium"></div>
+                                <span class="font-medium">Potássio</span>
+                            </div>
+                            <span class="font-mono font-semibold">100 kg/ha</span>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-600">Total de Fertilizantes</span>
+                            <span class="font-mono font-semibold" id="totalFertilizer">300 kg/ha</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-600">Custo Total</span>
+                            <span class="font-mono font-semibold text-green-700" id="totalFertilizerCost">R$ 900</span>
+                        </div>
+                        <div class="text-xs text-gray-500">* Inclui NPK e micronutrientes</div>
+                    </div>
+                    <button onclick="calculateNutrientCorrection()" class="w-full bg-green-700 text-white py-3 rounded-lg font-semibold hover:bg-green-800 transition-colors">
+                        Recalcular Correção de Nutrientes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter and Sort Controls -->
+    <section class="px-4 mb-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                <div class="flex flex-wrap gap-4 items-center justify-between">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterCrops('all')" class="filter-button active px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium transition-colors">Todas</button>
+                        <button onclick="filterCrops('excellent')" class="filter-button px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium transition-colors">Excelente (80%+)</button>
+                        <button onclick="filterCrops('good')" class="filter-button px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium transition-colors">Boa (60-79%)</button>
+                        <button onclick="filterCrops('fair')" class="filter-button px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium transition-colors">Regular (40-59%)</button>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <label class="text-sm font-medium text-gray-700">Ordenar por:</label>
+                        <select id="sortSelect" onchange="sortCrops()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                            <option value="compatibility">Compatibilidade</option>
+                            <option value="name">Nome</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Crop Grid -->
+    <section class="px-4 pb-20">
+        <div class="max-w-6xl mx-auto">
+            <div id="cropGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            <div id="noResults" class="text-center py-12 hidden">
+                <div class="text-6xl mb-4">🌱</div>
+                <h3 class="text-2xl font-semibold mb-2 text-gray-600">Nenhuma cultura encontrada</h3>
+                <p class="text-gray-500">Tente ajustar os filtros ou realizar uma nova análise de solo.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Crop Detail Modal -->
+    <div id="cropModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden" onclick="closeModal(event)">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-2xl max-w-4xl w-full max-h-screen overflow-y-auto" onclick="event.stopPropagation()">
+                <div class="p-8">
+                    <div class="flex justify-between items-start mb-6">
+                        <h2 id="modalCropName" class="font-display text-3xl font-bold" style="color: var(--forest-green);"></h2>
+                        <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-2xl">×</button>
+                    </div>
+                    <div class="grid lg:grid-cols-2 gap-8">
+                        <div>
+                            <div class="w-full h-64 rounded-lg mb-6 flex items-center justify-center" style="background: linear-gradient(135deg, var(--sage-green) 0%, var(--forest-green) 100%);">
+                                <span class="text-8xl">🌱</span>
+                            </div>
+                            <div class="mb-6">
+                                <h3 class="font-semibold text-lg mb-3">Requisitos de pH</h3>
+                                <div class="flex items-center space-x-4">
+                                    <div class="text-sm text-gray-600">Ideal:</div>
+                                    <div id="modalPHRange" class="font-mono text-lg"></div>
+                                </div>
+                            </div>
+                            <div class="mb-6">
+                                <h3 class="font-semibold text-lg mb-3">Compatibilidade</h3>
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-32 h-4 bg-gray-200 rounded-full">
+                                        <div id="modalCompatibilityBar" class="h-4 rounded-full transition-all duration-500"></div>
+                                    </div>
+                                    <div id="modalCompatibilityText" class="font-semibold"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-4">Requisitos Nutricionais</h3>
+                            <div id="modalNutrientRequirements" class="space-y-3"></div>
+                            <div class="mt-8">
+                                <h3 class="font-semibold text-lg mb-4">Recomendações</h3>
+                                <div id="modalRecommendations" class="text-sm text-gray-600 space-y-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+
+    <script src="main.js"></script>
+    <script>
+        let currentFilter = 'all';
+        let currentSort = 'compatibility';
+        let currentCropData = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAnalysisData();
+            renderCrops();
+            initializeAnimations();
+        });
+
+        function initializeAnimations() {
+            anime({
+                targets: '.animate-fade-in',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                delay: anime.stagger(200),
+                duration: 800,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function loadAnalysisData() {
+            const storedData = localStorage.getItem('soilAnalysisData');
+            if (storedData) {
+                const analysisData = JSON.parse(storedData);
+                updateSummary(analysisData);
+            } else {
+                document.getElementById('summaryHealthScore').textContent = '75';
+                document.getElementById('summaryPH').textContent = '6.5';
+                document.getElementById('summaryOrganicMatter').textContent = '3.2';
+                document.getElementById('summaryBestCrop').textContent = 'Milho';
+            }
+        }
+
+        function updateSummary(analysisData) {
+            if (analysisData && analysisData.soilData) {
+                const soilData = analysisData.soilData;
+                document.getElementById('summaryHealthScore').textContent = calculateHealthScore(soilData);
+                document.getElementById('summaryPH').textContent = soilData.ph || '--';
+                document.getElementById('summaryOrganicMatter').textContent = soilData.organicMatter || '--';
+                const bestCrop = findBestCrop();
+                document.getElementById('summaryBestCrop').textContent = bestCrop ? bestCrop.name.split(' ')[0] : '--';
+            }
+        }
+
+        function calculateHealthScore(soilData) {
+            let score = 0, factors = 0;
+            if (soilData.ph) {
+                if (soilData.ph >= 6.0 && soilData.ph <= 7.0) score += 100;
+                else if (soilData.ph >= 5.5 && soilData.ph <= 7.5) score += 80;
+                else score += 50;
+                factors++;
+            }
+            if (soilData.organicMatter) {
+                score += Math.min(100, soilData.organicMatter * 25);
+                factors++;
+            }
+            return factors > 0 ? Math.round(score / factors) : 0;
+        }
+
+        function findBestCrop() {
+            let bestCrop = null, highestCompatibility = 0;
+            Object.keys(cropDatabase).forEach(cropKey => {
+                const crop = cropDatabase[cropKey];
+                if (crop.compatibility > highestCompatibility) {
+                    highestCompatibility = crop.compatibility;
+                    bestCrop = crop;
+                }
+            });
+            return bestCrop;
+        }
+
+        function renderCrops() {
+            const cropGrid = document.getElementById('cropGrid');
+            const noResults = document.getElementById('noResults');
+
+            let crops = Object.keys(cropDatabase).map(key => ({ key: key, ...cropDatabase[key] }));
+
+            if (currentFilter !== 'all') {
+                crops = crops.filter(crop => {
+                    if (currentFilter === 'excellent') return crop.compatibility >= 80;
+                    if (currentFilter === 'good') return crop.compatibility >= 60 && crop.compatibility < 80;
+                    if (currentFilter === 'fair') return crop.compatibility >= 40 && crop.compatibility < 60;
+                    return true;
+                });
+            }
+
+            crops.sort((a, b) => {
+                if (currentSort === 'compatibility') return b.compatibility - a.compatibility;
+                if (currentSort === 'name') return a.name.localeCompare(b.name);
+                return 0;
+            });
+
+            if (crops.length === 0) {
+                cropGrid.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+
+            noResults.classList.add('hidden');
+
+            cropGrid.innerHTML = crops.map(crop => `
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover" onclick="openCropModal('${crop.key}')">
+                    <div class="p-6">
+                        <div class="crop-image mb-4 flex items-center justify-center" style="background: linear-gradient(135deg, var(--sage-green) 0%, var(--forest-green) 100%);">
+                            <span class="text-6xl">🌱</span>
+                        </div>
+                        <h3 class="font-display text-xl font-semibold mb-2" style="color: var(--forest-green);">${crop.name}</h3>
+                        <div class="mb-4">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm text-gray-600">Compatibilidade</span>
+                                <span class="font-mono font-semibold">${crop.compatibility}%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="h-2 rounded-full transition-all duration-500 ${getCompatibilityClass(crop.compatibility)}" style="width: ${crop.compatibility}%"></div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="text-sm text-gray-600 mb-1">pH Ideal: <span class="font-mono">${crop.phRange[0]}-${crop.phRange[1]}</span></div>
+                            <div class="text-sm text-gray-600">Requisitos: <span class="font-medium">${getRequirementLevel(crop)}</span></div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-sm text-gray-600">Estação: <span class="font-medium">${getSeason(crop)}</span></div>
+                            <span class="text-green-700 hover:text-green-800 font-medium text-sm">Ver Detalhes →</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getCompatibilityClass(compatibility) {
+            if (compatibility >= 80) return 'compatibility-excellent';
+            if (compatibility >= 60) return 'compatibility-good';
+            if (compatibility >= 40) return 'compatibility-fair';
+            return 'compatibility-poor';
+        }
+
+        function getCompatibilityText(compatibility) {
+            if (compatibility >= 80) return 'Excelente';
+            if (compatibility >= 60) return 'Boa';
+            if (compatibility >= 40) return 'Regular';
+            return 'Baixa';
+        }
+
+        function getRequirementLevel(crop) {
+            const nutrientCount = Object.keys(crop.nutrients).length;
+            if (nutrientCount > 10) return 'Alto';
+            if (nutrientCount > 6) return 'Médio';
+            return 'Baixo';
+        }
+
+        function getSeason(crop) {
+            const seasons = ['Primavera', 'Verão', 'Outono', 'Inverno'];
+            return seasons[Math.floor(Math.random() * seasons.length)];
+        }
+
+        function filterCrops(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderCrops();
+        }
+
+        function sortCrops() {
+            currentSort = document.getElementById('sortSelect').value;
+            renderCrops();
+        }
+
+        function openCropModal(cropKey) {
+            const crop = cropDatabase[cropKey];
+            if (!crop) return;
+            currentCropData = { key: cropKey, ...crop };
+
+            document.getElementById('modalCropName').textContent = crop.name;
+            document.getElementById('modalPHRange').textContent = `${crop.phRange[0]} - ${crop.phRange[1]}`;
+
+            const compatibilityBar = document.getElementById('modalCompatibilityBar');
+            const compatibilityText = document.getElementById('modalCompatibilityText');
+            compatibilityBar.style.width = `${crop.compatibility}%`;
+            compatibilityBar.className = `h-4 rounded-full transition-all duration-500 ${getCompatibilityClass(crop.compatibility)}`;
+            compatibilityText.textContent = `${crop.compatibility}% - ${getCompatibilityText(crop.compatibility)}`;
+
+            const nutrientRequirements = document.getElementById('modalNutrientRequirements');
+            const nutrientNames = {
+                nitrogen: 'Nitrogênio (N)', phosphorus: 'Fósforo (P)', potassium: 'Potássio (K)',
+                calcium: 'Cálcio (Ca)', magnesium: 'Magnésio (Mg)', sulfur: 'Enxofre (S)',
+                iron: 'Ferro (Fe)', manganese: 'Manganês (Mn)', zinc: 'Zinco (Zn)',
+                copper: 'Cobre (Cu)', boron: 'Boro (B)', molybdenum: 'Molibdênio (Mo)'
+            };
+
+            nutrientRequirements.innerHTML = Object.keys(crop.nutrients).map(nutrient => {
+                const req = crop.nutrients[nutrient];
+                return `<div class="flex justify-between items-center"><span class="text-sm">${nutrientNames[nutrient]}</span><span class="font-mono text-sm">${req.optimal} ppm</span></div>`;
+            }).join('');
+
+            const recommendations = document.getElementById('modalRecommendations');
+            const recs = generateCropRecommendations(crop);
+            recommendations.innerHTML = recs.map(rec => `<div>• ${rec}</div>`).join('');
+
+            document.getElementById('cropModal').classList.remove('hidden');
+        }
+
+        function closeModal(e) {
+            if (!e || e.target.id === 'cropModal' || e.target.tagName === 'BUTTON') {
+                document.getElementById('cropModal').classList.add('hidden');
+            }
+        }
+
+        function generateCropRecommendations(crop) {
+            const recommendations = [];
+            if (crop.compatibility >= 80) {
+                recommendations.push('Condições ideais para plantio imediato');
+                recommendations.push('Monitorar crescimento para manter qualidade');
+            } else if (crop.compatibility >= 60) {
+                recommendations.push('Boa adequação com pequenos ajustes recomendados');
+                recommendations.push('Considerar correções de solo antes do plantio');
+            } else {
+                recommendations.push('Requer preparação significativa do solo');
+                recommendations.push('Avaliar custo-benefício das correções necessárias');
+            }
+            recommendations.push(`Manter pH entre ${crop.phRange[0]} e ${crop.phRange[1]}`);
+            recommendations.push('Realizar análises periódicas de solo');
+            return recommendations;
+        }
+
+        function calculatePHCorrection() {
+            const currentPH = parseFloat(document.getElementById('phCurrent').textContent);
+            const targetPH = parseFloat(document.getElementById('phTarget').value);
+            const soilType = document.getElementById('soilType').value;
+
+            let limeFactor = { 'clay': 8, 'loam': 6, 'sandy': 4, 'peaty': 10 }[soilType];
+            const phDifference = Math.abs(targetPH - currentPH);
+            let limeRequirement = phDifference * limeFactor;
+
+            if (targetPH > currentPH) {
+                limeRequirement = Math.max(0, limeRequirement);
+                document.getElementById('limeRequirement').textContent = limeRequirement.toFixed(1) + ' t/ha';
+                document.getElementById('limeCost').textContent = 'R$ ' + Math.round(limeRequirement * 500).toLocaleString();
+            } else {
+                const sulfurRequirement = limeRequirement * 0.3;
+                document.getElementById('limeRequirement').textContent = sulfurRequirement.toFixed(1) + ' t/ha';
+                document.getElementById('limeCost').textContent = 'R$ ' + Math.round(sulfurRequirement * 800).toLocaleString();
+            }
+        }
+
+        function calculateNutrientCorrection() {
+            const storedData = localStorage.getItem('soilAnalysisData');
+            if (storedData) {
+                const analysisData = JSON.parse(storedData);
+                const soilData = analysisData.soilData;
+                const nutrients = ['nitrogen', 'phosphorus', 'potassium', 'calcium', 'magnesium', 'sulfur'];
+                const nutrientNames = {
+                    nitrogen: 'Nitrogênio', phosphorus: 'Fósforo', potassium: 'Potássio',
+                    calcium: 'Cálcio', magnesium: 'Magnésio', sulfur: 'Enxofre'
+                };
+                let corrections = [];
+                nutrients.forEach(nutrient => {
+                    if (soilData.nutrients && soilData.nutrients[nutrient]) {
+                        const currentLevel = soilData.nutrients[nutrient];
+                        const optimalLevel = cropDatabase.milho.nutrients[nutrient].optimal;
+                        if (currentLevel < optimalLevel * 0.8) {
+                            const deficiency = optimalLevel - currentLevel;
+                            const correctionAmount = deficiency * 2.5;
+                            corrections.push({
+                                nutrient: nutrientNames[nutrient],
+                                amount: correctionAmount.toFixed(0),
+                                unit: 'kg/ha',
+                                priority: deficiency > optimalLevel * 0.5 ? 'high' : 'medium'
+                            });
+                        }
+                    }
+                });
+
+                if (corrections.length > 0) {
+                    const nutrientCorrections = document.getElementById('nutrientCorrections');
+                    nutrientCorrections.innerHTML = corrections.map(correction => `
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 rounded-full ${correction.priority === 'high' ? 'correction-high' : 'correction-medium'}"></div>
+                                <span class="font-medium">${correction.nutrient}</span>
+                            </div>
+                            <span class="font-mono font-semibold">${correction.amount} ${correction.unit}</span>
+                        </div>
+                    `).join('');
+                    const totalAmount = corrections.reduce((sum, corr) => sum + parseFloat(corr.amount), 0);
+                    const totalCost = totalAmount * 2.5;
+                    document.getElementById('totalFertilizer').textContent = totalAmount + ' kg/ha';
+                    document.getElementById('totalFertilizerCost').textContent = 'R$ ' + totalCost.toLocaleString();
+                }
+            }
+        }
+
+        document.getElementById('phTarget').addEventListener('input', calculatePHCorrection);
+        document.getElementById('soilType').addEventListener('change', calculatePHCorrection);
+    </script>
+</body>
+</html>
